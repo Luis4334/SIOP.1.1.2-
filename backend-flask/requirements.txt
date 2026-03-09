@@ -1,0 +1,11 @@
+Flask==3.0.3
+Flask-SocketIO==5.3.6
+python-socketio==5.11.3
+python-engineio==4.11.1
+mysql-connector-python==9.0.0
+Werkzeug==3.0.4
+pandas==2.2.2
+simple-pid==2.0.1
+numpy==2.2.2
+XlsxWriter==3.2.0
+openpyxl==3.1.5

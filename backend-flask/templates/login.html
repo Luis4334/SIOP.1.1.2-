@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SIOP</title>
+    <!-- Tailwind CSS (Local) -->
+    <link href="{{ url_for('static', filename='output.css') }}" rel="stylesheet">
+    <!-- Fonts -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/inter.css') }}" />
+    <style>
+        body {
+            background-color: #0d0d12; /* Dark background similar to image */
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-white\/6 { background-color: rgba(255, 255, 255, 0.06); }
+        .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
+        .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+        .ring-white\/10 { --tw-ring-color: rgba(255, 255, 255, 0.1); }
+        .text-white\/60 { color: rgba(255, 255, 255, 0.6); }
+        .text-white\/75 { color: rgba(255, 255, 255, 0.75); }
+        .placeholder-white\/60::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .focus-within\:ring-indigo-500\/60:focus-within { --tw-ring-color: rgba(99, 102, 241, 0.6); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden text-white">
+
+    <!-- Soft Backdrop -->
+    <div class="fixed inset-0 -z-1 pointer-events-none">
+        <div class="absolute left-1/2 top-20 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-tr from-indigo-800/35 to-transparent rounded-full blur-3xl"></div>
+        <div class="absolute right-12 bottom-10 w-[400px] h-[200px] bg-gradient-to-bl from-indigo-700/35 to-transparent rounded-full blur-2xl"></div>
+    </div>
+
+    <!-- Decoration Image -->
+    <div class="fixed right-[-50px] bottom-[-50px] pointer-events-none opacity-40 z-0 select-none">
+        <img src="{{ url_for('static', filename='img/siop_device.png') }}" alt="SIOP Device" class="w-[300px] md:w-[500px] h-auto object-contain">
+    </div>
+
+    <form id="authForm" action="{{ url_for('login') }}" method="POST" class="w-full sm:w-[350px] text-center bg-white/6 border border-white/10 rounded-2xl px-8 py-10 relative z-10 backdrop-blur-md">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-4 space-y-2">
+              {% for category, message in messages %}
+                <div class="p-2 rounded text-xs text-white {{ 'bg-red-500/50' if category == 'error' else 'bg-green-500/50' }}">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <h1 class="text-white text-3xl font-medium" id="formTitle">Login</h1>
+        <p class="text-gray-400 text-sm mt-2" id="formSubtitle">Please sign in to continue</p>
+
+        <!-- Hidden input to toggle between login and signup -->
+        <input type="hidden" name="action" id="actionType" value="login">
+
+        <!-- Name Field (Only for Signup) -->
+        <div id="nameField" class="hidden flex items-center mt-6 w-full bg-white/5 ring-2 ring-white/10 focus-within:ring-indigo-500/60 h-12 rounded-full overflow-hidden pl-6 gap-2 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-white/60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>
+            <input type="text" name="name" placeholder="Username" class="w-full bg-transparent text-white placeholder-white/60 border-none outline-none h-full focus:ring-0">
+        </div>
+
+        <!-- Email/Username Field (Modified to be Username as per DB schema, but keeping UI similar) -->
+        <div class="flex items-center w-full mt-4 bg-white/5 ring-2 ring-white/10 focus-within:ring-indigo-500/60 h-12 rounded-full overflow-hidden pl-6 gap-2 transition-all">
+            <!-- Mail icon for visual consistency, but we'll use it for username -->
+            <!-- <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-white/75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /> </svg> -->
+             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-white/60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>
+            <input type="text" name="username" placeholder="Username" class="w-full bg-transparent text-white placeholder-white/60 border-none outline-none h-full focus:ring-0" required>
+        </div>
+
+        <!-- Password Field -->
+        <div class="flex items-center mt-4 w-full bg-white/5 ring-2 ring-white/10 focus-within:ring-indigo-500/60 h-12 rounded-full overflow-hidden pl-6 gap-2 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-white/75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /> </svg>
+            <input type="password" name="password" placeholder="Password" class="w-full bg-transparent text-white placeholder-white/60 border-none outline-none h-full focus:ring-0" required>
+        </div>
+
+        <div class="mt-4 text-left">
+            <button type="button" class="text-sm text-indigo-400 hover:underline">
+                Forget password?
+            </button>
+        </div>
+
+        <button type="submit" class="mt-6 w-full h-11 rounded-full text-white bg-indigo-600 hover:bg-indigo-500 transition font-medium text-sm" id="submitBtn">
+            Login
+        </button>
+
+        <p class="text-gray-400 text-sm mt-6 mb-2 cursor-pointer select-none" id="toggleModeBtn">
+            <span id="toggleText">Don't have an account?</span>
+            <span class="text-indigo-400 hover:underline ml-1">click here</span>
+        </p>
+    </form>
+
+    <script>
+        const form = document.getElementById('authForm');
+        const actionInput = document.getElementById('actionType');
+        const nameField = document.getElementById('nameField');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const toggleBtn = document.getElementById('toggleModeBtn');
+        const toggleText = document.getElementById('toggleText');
+
+        let isLogin = true;
+
+        toggleBtn.addEventListener('click', () => {
+            isLogin = !isLogin;
+            
+            if (isLogin) {
+                // Swith to Login
+                actionInput.value = 'login';
+                formTitle.textContent = 'Login';
+                submitBtn.textContent = 'Login';
+                toggleText.textContent = "Don't have an account?";
+                nameField.classList.add('hidden');
+                // Remove required from name field to avoid validation error
+                nameField.querySelector('input').removeAttribute('required');
+            } else {
+                // Switch to Sign Up
+                actionInput.value = 'register';
+                formTitle.textContent = 'Sign up';
+                submitBtn.textContent = 'Sign up';
+                toggleText.textContent = "Already have an account?";
+                nameField.classList.remove('hidden');
+                // Add required to name field
+                nameField.querySelector('input').setAttribute('required', 'true');
+            }
+        });
+    </script>
+</body>
+</html>
